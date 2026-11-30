@@ -16,4 +16,4 @@ LINUX_VER = 7.3.7
 ISL_VER = 0.28
 # MOLD_VER = version tag (e.g. 2.40.4 clones tag v2.40.4). Leave empty to skip mold.
 MOLD_VER = 3.0.0
-ZLIB_VER = 1.3.2
+ZLIB_VER = 1.4
