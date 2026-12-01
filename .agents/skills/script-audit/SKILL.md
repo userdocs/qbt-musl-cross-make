@@ -26,13 +26,16 @@ Produce a findings table, **max 10 rows**, ranked, using these **exact** columns
 
 **Validity gate:** A finding is valid **ONLY** if you state a concrete repro command/input and observed-vs-expected behaviour.
 - **Not findings:** style, refactors, "defensive" or "hardening" checks, hypothetical inputs, undocumented platform wishes, re-validating values the script itself produced, or anything already guarded upstream.
-- If fewer than 10 real findings exist, list fewer. **Zero is an acceptable result** (if 0, run the Phase 3 lint commands, emit the Phase 4 <=15-line reply, and STOP).
+- If fewer than 10 real findings exist, list fewer. **Zero is an acceptable result.**
 
 **Required slot below the table — `Untested documented flags/modes`:**
 - List (one line each, no fixes) every documented flag/mode that has no test exercising it in this repository (or one line stating no local test file exists for `<target_script>`).
 
+Emit this Phase 1 output (external-repo line if applicable, findings table, and `Untested documented flags/modes`) at the end of Phase 1 before starting Phase 2/3 edits; if 0 findings exist, skip Phase 2 and `HEAD` repro checks, run Phase 3 suite/linter checks, emit the Phase 4 <=15-line closing reply, and STOP.
+
 ## Phase 2 — Fix (Only the Phase 1 Table)
 
+- If `<target_script>` is untracked in git, copy its pre-Phase-2 bytes via `mktemp` before editing so Phase 3 can test against the original script.
 - Fix each Phase 1 finding with the **smallest change** that makes its repro pass. Do **not** touch unrelated code, rename, reformat untouched lines, bundle extra fixes into one row, or add helpers used once.
 - Do **not** look for new issues during this phase. If you notice one, append a one-line note to a `Deferred` list and move on without fixing it.
 - Follow existing repository code style and conventions (`AGENTS.md`, `CLAUDE.md`, `.editorconfig`, `.agents/rules/repo-context.md`).
