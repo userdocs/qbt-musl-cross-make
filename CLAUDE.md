@@ -1,0 +1,4 @@
+@AGENTS.md
+@.agents/rules/repo-context.md
+
+- Use `/audit <target_script>` (backed by `.agents/skills/script-audit/SKILL.md`) when auditing a script against its documented behaviour.
