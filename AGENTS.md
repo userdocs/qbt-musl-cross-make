@@ -2,7 +2,7 @@
 
 ## Repository-Specific Context
 
-- Always read [repo-context.md](.agents/rules/repo-context.md) before starting work. Every repository using these shared guidelines keeps its repository-unique layout, external development/test repositories, and local CI overrides in `.agents/rules/repo-context.md`.
+- Always read [repo-context.md](.agents/rules/repo-context.md) before starting work. Every repository using these shared guidelines keeps its repository context, build-mode variant rules, external development/test repositories, and local CI overrides in `.agents/rules/repo-context.md`.
 
 ## Bash Scripting
 
@@ -23,14 +23,14 @@
 - Do not use outdated GitHub Actions in workflow code.
 - The `gh` CLI cannot return the run ID directly from `gh workflow run`; list runs afterward (`gh run list`) and extract the ID.
 
-## GCC / Binutils / Static musl Toolchains
+## GCC / Binutils / musl Toolchains
 
-- Only use `--static` (not `-static` alone) to create static toolchain binaries. Using `-static` alone can cause link errors (such as missing POSIX threads).
-- When working with `config.mak` (or `../config.mak`), load options from `gcc-configure-options.md` and `gcc-configure-options-recursive.md` when present in the repository.
-- The binutils gold linker is deprecated; use `ld=default` and `--disable-gold`.
-- For fully static toolchains linked against musl:
-  - Do **not** use `-flto` or `-fuse-linker-plugin` (LTO plugins require dynamic loading, which a static musl-linked GCC cannot load).
-  - Do **not** add any LTO settings.
+- **Check which repository variant is active (`config.mak` and repo name) before changing static linking or LTO flags:**
+  - **`qbt-musl-cross-make` (fully static host toolchain, no LTO):** Host GCC/binutils (`-static --static`, `--disable-shared`, `--disable-plugins`, `--disable-lto` in `config.mak`) and `mold` (`+crt-static` in `litecross/Makefile`) are linked fully statically against musl. Because static musl-linked host binaries cannot dynamically load (`dlopen`) LTO plugins, do **not** use `-flto`, `-fuse-linker-plugin`, `--enable-lto`, `--enable-plugins`, `--enable-plugin`, or add any LTO settings.
+  - **`musl-cross-make` (dynamic host toolchain with LTO plugin support):** Host GCC/binutils (`--enable-shared`, `--enable-lto`, `--enable-plugins`, `--enable-plugin`, without `-static --static` in `LINKER_FLAGS`) and `mold` (`-crt-static` in `litecross/Makefile`) keep host musl dynamic specifically so they can `dlopen` the LTO plugin. LTO and plugin flags are intentional here — do **not** force `-static` / `--static` onto host `LINKER_FLAGS` or disable LTO/plugins.
+- Whenever creating static binaries (such as static toolchain binaries in `qbt-musl-cross-make` or static downstream targets), use `--static` (not `-static` alone). Using `-static` alone can cause link errors (such as missing POSIX threads).
+- When working with `config.mak` (or `../config.mak`), load options from `help/gcc-configure-options.md` and `help/gcc-configure-options-recursive.md` (or `../gcc-configure-options*.md`) when present in the repository.
+- The binutils gold linker is deprecated; use `ld=default` (`--enable-ld=default`) and `--disable-gold`.
 - Only set linker options such as `LDFLAGS` when linking, **not** when building static libraries.
 - GNU libtool redefines `-static`; to enforce static linking through libtool, use `--static` or `-Wl,-static` in `LDFLAGS` (optionally paired with `-static`).
 - When building OpenSSL statically, do **not** pass `openssl -static` (it disables threads, PIE, and PIC). Use the appropriate flags for `-static-pie` binaries on musl/Alpine.
