@@ -45,7 +45,7 @@ jobs:
 
     steps:
       - name: Host - Bootstrap qemu
-        uses: userdocs/actions/qemu@8cf6141527f0fd7b8403fb329907edf8dc2ad75f # v1.0.8
+        uses: userdocs/actions/qemu@9ab7ec099a3384c1316b0742dec3ab811daaf6cc # v1.0.10
         with:
           target_arch: ${{ matrix.arch_type.name }}
 
