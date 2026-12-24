@@ -11,10 +11,10 @@ repos:
     hooks:
       - id: make-scripts-executable
         name: Make script files executable
-        entry: bash -c 'git add --chmod=+x build-helper.bash cowpatch.sh'
+        entry: git add --chmod=+x
         language: system
-        files: '(build-helper\.bash|cowpatch\.sh)$'
-        pass_filenames: false
+        files: '^(builder-helper\.bash|cowpatch\.sh|help/.*\.(bash|sh)|tools/dev/.*\.bash)$'
+        require_serial: true
 
   - repo: https://github.com/woodruffw/zizmor-pre-commit
     rev: v1.33.1
@@ -25,8 +25,8 @@ repos:
     rev: v0.12.0
     hooks:
       - id: shellcheck
-        args: ["--severity=warning"] # Optionally only show errors and warnings
-        files: "build-helper.bash"
+        args: ["--severity=warning", "-e", "SC2034,SC1091"] # Match CI SHELLCHECK_OPTS
+        files: '\.bash$'
 
   - repo: https://github.com/pecigonzalo/pre-commit-shfmt
     rev: v2.2.0

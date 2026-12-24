@@ -13,3 +13,6 @@
 /build/
 remote_versions.json
 .claude/settings.local.json
+
+# Agent scratch: verify logs, task briefs and reports
+.superpowers/

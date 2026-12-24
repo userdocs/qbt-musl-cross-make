@@ -2,24 +2,32 @@
 
 ## Repository-Specific Context
 
-- Always read [repo-context.md](../.agents/rules/repo-context.md) first for repository-specific variant rules, script ownership, external development/test repositories, and CI lint overrides.
+- Always read [repo-context.md](../.agents/rules/repo-context.md) (and [MEMORY.md](../MEMORY.md) when present) first for repository-specific variant rules, script ownership, external development/test repositories, and CI lint overrides.
 - Canonical shared guidelines live in [AGENTS.md](../AGENTS.md).
-- When asked to audit a script against its intended behaviour (or via `/audit`), follow [SKILL.md](../.agents/skills/script-audit/SKILL.md) strictly and stop after Phase 4 unless explicitly told `run phase 5`.
+- When asked to audit a script against its intended behaviour (or via `/audit`), follow [SKILL.md](../.agents/skills/script-audit/SKILL.md) strictly (Phases 0–4, then **STOP**; run Phase 5 only on an explicit `run phase 5` reply).
+
+## Process, Change Integrity & Modular Progression
+
+- Read the relevant files, `.agents/rules/repo-context.md`, `MEMORY.md`, and tests before editing; follow requested phases in order and stop at defined gates.
+- Keep communication direct and technical (no pandering or persona prose), and sanitize all tracked docs (`[OWNER]/[REPO]` placeholders, no secrets or local machine paths).
+- Scope edits strictly to the prompt: preserve public behaviour and deliberate prior decisions, avoid unrequested refactors or single-use helpers, and prefer correcting/reverting recent regressions at their root over adding workarounds.
+- Work in small, modular stages and verify every claim with fresh command execution and exit-code checks.
 
 ## Bash Scripting
 
-- Always use `#!/bin/bash` as the shebang for project scripts (unless `.agents/rules/repo-context.md` marks an upstream POSIX `#!/bin/sh` file).
-- Use `printf '%s'` for printing literal strings and `printf '%b'` for escape sequences. **Avoid using `echo`.**
-- Comment code to explain non-obvious changes and logic.
-- Validate modified Bash scripts with `bash -n`, `shellcheck -s bash` (honoring repo CI `SHELLCHECK_OPTS` if defined), and `shfmt -ci -sr -i 0` (honoring repo `.editorconfig` and `SHFMT_OPTS`).
-- Respect `.editorconfig` across all files (UTF-8, LF line endings, final newline, tabs for shell scripts, 2-space indentation for `.md`, `.json`, `.yml`, and `.yaml`).
-- For Bash/shell questions, consult [mywiki.wooledge.org](https://mywiki.wooledge.org) or [BashFAQ](https://mywiki.wooledge.org/BashFAQ) first. **Provide a source link when possible.**
+- Target Bash 4.x+ on Linux (Alpine, Debian/Ubuntu). Always use `#!/bin/bash` and `.bash` for new Bash scripts (unless `.agents/rules/repo-context.md` marks an upstream POSIX `#!/bin/sh` or legacy `.sh` file).
+- Prefer `${BASH_SOURCE[0]}` over `$0`; always quote expansions (`"${var}"`); use `lowercase` for script-local variables and `UPPERCASE` only for exported environment/Make/Docker variables.
+- Use `printf '%s'` for printing literal strings and `printf '%b'` for escape sequences. **Never use `echo`.**
+- Avoid global `set -euo pipefail`; check exit codes explicitly per function/command and return actionable error messages.
+- Validate modified scripts via `bash tools/dev/verify.bash` (`bash -n` / `sh -n`, `shellcheck -s bash` honoring `SHELLCHECK_OPTS="-e SC2034,SC1091"`, and `shfmt -d -bn -ci -sr -i 0` on `*.bash`; note CI `SHFMT_OPTS` omits `-bn`).
+- Respect `.editorconfig` across all files (UTF-8, LF line endings, final newline, tabs for shell scripts and Makefiles, 2-space indentation for `.md`, `.json`, `.yml`, and `.yaml`).
+- For Bash/shell questions, consult [mywiki.wooledge.org](https://mywiki.wooledge.org) or [BashFAQ](https://mywiki.wooledge.org/BashFAQ) first; cite verified links only.
 
 ## GitHub Workflows
 
-- In reusable workflows, jobs that consume outputs from other jobs **must** include those producer jobs in their `needs` section to prevent null variables.
-- Do not use outdated GitHub Actions in workflow code.
-- The `gh` CLI cannot return the run ID directly from `gh workflow run`; list runs afterward (`gh run list`) and extract the ID.
+- In reusable workflows, jobs that consume outputs from upstream jobs **must** include those producer jobs in their `needs` section to prevent null variables.
+- Use current, pinned GitHub Actions versions and preserve `zizmor` security compliance.
+- Track CLI-dispatched workflow runs via `gh run list` and `gh run watch` (as `gh workflow run` does not return a bare numeric run ID directly).
 
 ## GCC / Binutils / musl Toolchains
 
@@ -37,7 +45,7 @@
 ## Debugging
 
 - To debug static cross-compiled binaries with QEMU:
-  Run `qemu -g <port> <binary>` (for example, `qemu -g 1234 ./qbt-nox-static`), then attach from another terminal with `gdb ./qbt-nox-static`.
+  Run `qemu -g <port> <binary>` (for example, `qemu -g 1234 ./qbt-nox-static`), then attach from another terminal with `gdb ./qbt-nox-static` (`target remote :1234`).
 
 ---
 

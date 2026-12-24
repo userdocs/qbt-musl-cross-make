@@ -33,11 +33,21 @@ Always check `config.mak` (alongside `README.md` line 1 or `git remote get-url o
 - `cowpatch.sh`: Upstream `musl-cross-make` copy-on-write patch helper by Rich Felker (`#!/bin/sh` — preserve POSIX `sh` compatibility rather than converting to `#!/bin/bash`).
 - `config.mak`, `versions.mak`, `source_urls.mak`, `triples.json`: Split toolchain build configuration, component versions, source URLs, and target architecture definitions (with GCC/Binutils reference docs under `help/`).
 
-## Tests, Changelog, and CI Checks
+## Delegation
 
-- **Local test suite:** None in either repository (cross-compiled toolchain outputs are integration-tested in `.github/workflows/ci-docker-test.yml`; `help/patch_verify.bash` unit/integration tests live in the external `userdocs/voding` repository above).
+Repository-specific terms for the routing table in `.agents/rules/model-routing.md`:
+
+- **Hard tasks**: `config.mak` and `litecross/Makefile` compiler/linker/LTO/plugin flags (`MOLD_STATIC_RUSTFLAGS`, stage1/boot LDFLAGS), `Makefile` extraction and build dependency rules, `triples.json` architecture flags, and changes to `patches/`.
+- **High-risk reviews**: static-vs-dynamic/LTO variant isolation between `qbt-musl-cross-make` and `musl-cross-make`; `cowpatch.sh` and `help/patch_verify.bash` patch application, rollback, or `--delete-failed` file deletion paths; `hashes/*.sha1` and artifact attestation verification; and GitHub workflow permissions, tokens, or release steps.
+- **Gates (`tools/dev/verify.conf.bash`)**: `syntax` (`sh -n` on `cowpatch.sh`, `bash -n` on Bash scripts), `shellcheck` (`-e SC2034,SC1091`), and `shfmt` (`-d -bn -ci -sr -i 0` on `*.bash`) run by default. `zizmor` is optional and runs when named (`bash tools/dev/verify.bash zizmor`) after `.github/workflows/` edits.
+- Plans go in `.agents/plans/`, not `docs/`.
+
+## Tests, Changelog, Memory, and CI Checks
+
+- **Local test suite:** None in either repository (cross-compiled toolchain outputs are integration-tested in `.github/workflows/ci-docker-test.yml`; `help/patch_verify.bash` unit/integration tests live in the external `userdocs/voding` repository above). Run local static lint gates via `bash tools/dev/verify.bash`.
 - **Changelog:** No `changelog.md` exists in either repository (`changes-to-mcm.md` documents structural differences from upstream `richfelker/musl-cross-make`, not per-release bugfix notes).
-- **CI lint settings (`.github/workflows/ci-checks.yml`):**
+- **Project memory & audit log:** `MEMORY.md` records project state, variant constraints, and deliberate audit decisions. Read `MEMORY.md` before modifying code, update it after significant architectural changes or deliberate audit decisions, and sanitize all documentation (never write secrets, tokens, personal info, or local paths outside the workspace — use `[OWNER]/[REPO]` placeholders when needed).
+- **CI lint settings (`.github/workflows/ci-checks.yml`, `.pre-commit-config.yaml`, `.editorconfig`):**
   - `SHELLCHECK_OPTS`: `-e SC2034,SC1091`
-  - `SHFMT_OPTS`: `-ci -sr -i 0`
+  - `SHFMT_OPTS`: `-ci -sr -i 0` (`verify.conf.bash` checks `*.bash` with `-d -bn -ci -sr -i 0`)
   - Formatting enforced across tracked files (excluding `docs/` and `patches/`) via `editorconfig-checker` against `.editorconfig` (UTF-8, LF line endings, tabs width 4 for scripts/Makefiles, 2 spaces for `.md`/`.json`/`.yml`/`.yaml`).
