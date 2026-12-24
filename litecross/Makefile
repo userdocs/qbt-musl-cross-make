@@ -214,7 +214,7 @@ install-gcc: | obj_gcc/.lc_built
 #
 # mold v3+ is written in Rust and built with Cargo (Rust >= 1.95 and a C compiler
 # are required). The CMake options and the oneTBB dependency are gone; mimalloc,
-# zstd and BLAKE3 are bundled and the system zlib is linked when available.
+# zstd, BLAKE3 and zlib-rs are bundled.
 # Default Cargo features build mold for all targets (replaces MOLD_TARGETS).
 ifneq ($(MOLD_SRCDIR),MOLD_SRCDIR_not_set)
 
@@ -231,27 +231,28 @@ mold_src: | $(MOLD_SRCDIR)
 # Build artifacts go to obj_mold/target so the shared source tree stays clean;
 # install-mold.sh reads CARGO_TARGET_DIR to find them.
 # CFLAGS are picked up by the cc crate for the C parts (mimalloc, zstd, BLAKE3,
-# lto-message.c and mold-wrapper.so, which mold's build.rs compiles with the C compiler).
+# lto-message.c and mold-wrapper.so, which mold-elf's build.rs compiles with the C compiler).
 MOLD_CARGO_TARGET_DIR = $(CURDIR)/obj_mold/target
 MOLD_CARGO_ENV = \
 	CARGO_TARGET_DIR="$(MOLD_CARGO_TARGET_DIR)" \
 	CFLAGS="$(OPTIMIZATION_FLAGS) $(SECURITY_FLAGS)"
 
 # Link the mold executable statically. These flags are passed via `cargo rustc`
-# so they apply only to the final binary: putting +crt-static in RUSTFLAGS would
-# also hit proc-macro dependencies (syn), which cannot be built static on musl hosts.
+# so they apply only to the final binary (overriding -crt-static in mold's .cargo/config.toml):
+# putting +crt-static in RUSTFLAGS would also hit proc-macro dependencies,
+# which cannot be built static on musl hosts.
 # -static/--static/-pthread are dropped because rustc chooses the static-pie mode itself.
 MOLD_STATIC_RUSTFLAGS = -C target-feature=+crt-static -C strip=symbols \
 	$(foreach f,$(filter-out -static --static -pthread,$(LINKER_FLAGS)),-C link-arg=$(f))
 
-# Building mold-cli (default features = all targets) also builds the mold crate,
-# whose build.rs writes mold-wrapper.so into the release directory.
+# Building mold (default features = all targets) also builds mold-elf,
+# whose build.rs compiles mold-wrapper.so for embedding into the binary.
 obj_mold/.lc_built: | obj_mold mold_src
-	cd mold_src && $(MOLD_CARGO_ENV) cargo rustc --release --locked -p mold-cli --bin mold -- $(MOLD_STATIC_RUSTFLAGS)
+	cd mold_src && $(MOLD_CARGO_ENV) cargo rustc --release --locked -p mold --bin mold -- $(MOLD_STATIC_RUSTFLAGS)
 	touch $@
 
-# mold looks for mold-wrapper.so next to itself and in ../lib/mold, so with the
-# default $(PREFIX)/lib layout the toolchain stays relocatable and MOLD_LIBDIR is not needed.
+# mold-wrapper.so is embedded in the mold executable (mold >= 3.1.0), and install-mold.sh
+# uses a relative symlink for libexec/mold/ld so the installed toolchain stays relocatable.
 install-mold: | obj_mold/.lc_built
 	cd mold_src && CARGO_TARGET_DIR="$(MOLD_CARGO_TARGET_DIR)" PREFIX="$(OUTPUT)" DESTDIR="$(DESTDIR)" ./install-mold.sh
 	ln -sf mold $(DESTDIR)$(OUTPUT)/bin/$(TARGET)-ld.mold
