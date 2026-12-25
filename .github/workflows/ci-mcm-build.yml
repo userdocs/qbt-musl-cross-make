@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
 
       - name: Host - Bootstrap docker container
-        uses: userdocs/actions/qbt_docker@39e0ead70ae66363eca70332ebf0c09efc99f554 # main
+        uses: userdocs/actions/qbt_docker@7086d83a6bf2234582730cb97f2077654e1faed2 # main
         with:
           os_id: "alpine"
           os_version_id: "edge"
