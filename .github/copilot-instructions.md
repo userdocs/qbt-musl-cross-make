@@ -3,7 +3,7 @@
 ## Repository-Specific Context
 
 - Always read [repo-context.md](../.agents/rules/repo-context.md) (and [MEMORY.md](../MEMORY.md) when present) first for repository-specific variant rules, script ownership, external development/test repositories, and CI lint overrides.
-- Canonical shared guidelines live in [AGENTS.md](../AGENTS.md).
+- Canonical shared guidelines live in [AGENTS.md](../AGENTS.md), and cross-tool model routing, orchestration, and MCP efficiency rules live in [model-routing.md](../.agents/rules/model-routing.md).
 - When asked to audit a script against its intended behaviour (or via `/audit`), follow [SKILL.md](../.agents/skills/script-audit/SKILL.md) strictly (Phases 0–4, then **STOP**; run Phase 5 only on an explicit `run phase 5` reply).
 
 ## Process, Change Integrity & Modular Progression

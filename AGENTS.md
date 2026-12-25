@@ -3,6 +3,7 @@
 ## Repository-Specific Context
 
 - Always read [repo-context.md](.agents/rules/repo-context.md) (and `MEMORY.md` when present) before starting work. Every repository using these shared guidelines keeps its repository context, build-mode variant rules, external development/test repositories, and local CI overrides in `.agents/rules/repo-context.md`.
+- Follow [model-routing.md](.agents/rules/model-routing.md) for Claude Code and Gemini/Antigravity subagent routing, escalation, output discipline, and efficient use of available MCP tools.
 
 ## Process, Change Integrity & Modular Progression
 
