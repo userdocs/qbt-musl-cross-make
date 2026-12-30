@@ -131,7 +131,7 @@ jobs:
           upstream_urls_dl[CONFIG_SUB_REV]="https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.sub;hb=${upstream_versions[CONFIG_SUB_REV]}"
           upstream_urls_dl[GCC_VER]="${gnu_mirror_url}/gcc/gcc-${upstream_versions[GCC_VER]}/gcc-${upstream_versions[GCC_VER]}.tar.xz"
           upstream_urls_dl[BINUTILS_VER]="${gnu_mirror_url}/binutils/binutils-${upstream_versions[BINUTILS_VER]}.tar.xz"
-          upstream_urls_dl[MUSL_VER]="https://git.musl-libc.org/cgit/musl/snapshot/musl-${upstream_versions[MUSL_VER]}.tar.gz"
+          upstream_urls_dl[MUSL_VER]="https://guest:guest@git.musl-libc.org/cgit/musl/snapshot/musl-${upstream_versions[MUSL_VER]}.tar.gz"
           upstream_urls_dl[GMP_VER]="${gnu_mirror_url}/gmp/gmp-${upstream_versions[GMP_VER]}.tar.xz"
           upstream_urls_dl[MPC_VER]="${gnu_mirror_url}/mpc/mpc-${upstream_versions[MPC_VER]}.tar.gz"
           upstream_urls_dl[MPFR_VER]="${gnu_mirror_url}/mpfr/mpfr-${upstream_versions[MPFR_VER]}.tar.xz"
@@ -179,12 +179,12 @@ jobs:
               if [[ "$iray" == "CONFIG_SUB_REV" ]]; then
                 printf '%s' "$(curl -sL "${upstream_urls_dl[$iray]}" | sha1sum | sed 's/-/config.sub/')" > "hashes/config.sub.${upstream_versions[CONFIG_SUB_REV]}.sha1"
               elif [[ "$iray" == "MOLD_VER" ]]; then
-                curl -sL "${upstream_urls_dl[$iray]}" -o "mold-${upstream_versions[MOLD_VER]}.tar.gz"
+                curl -sLf "${upstream_urls_dl[$iray]}" -o "mold-${upstream_versions[MOLD_VER]}.tar.gz"
                 sha1sum "mold-${upstream_versions[MOLD_VER]}.tar.gz" > "hashes/mold-${upstream_versions[MOLD_VER]}.tar.gz.sha1"
                 rm -f "mold-${upstream_versions[MOLD_VER]}.tar.gz"
               else
                 # get updated shasum of $iray
-                curl -sL "${upstream_urls_dl[$iray]}" -o "${upstream_urls_dl[$iray]##*/}"
+                curl -sLf "${upstream_urls_dl[$iray]}" -o "${upstream_urls_dl[$iray]##*/}"
                 sha1sum "${upstream_urls_dl[$iray]##*/}" > "hashes/${upstream_urls_dl[$iray]##*/}.sha1"
                 rm -f "${upstream_urls_dl[$iray]##*/}"
               fi
@@ -217,7 +217,7 @@ jobs:
                   tmp_archive="${upstream_urls_dl[$iray]##*/}"
                   tmp_dir="${tmp_archive%.tar.*}"
 
-                  curl -sL "${upstream_urls_dl[$iray]}" -o "${tmp_archive}"
+                  curl -sLf "${upstream_urls_dl[$iray]}" -o "${tmp_archive}"
                   tar -xf "${tmp_archive}"
                   chmod +x help/patch_verify.bash
                   help/patch_verify.bash "${new_patch_dir}" -r "${tmp_dir}" --delete-failed --verbose | sed 's/\x1b\[[0-9;]*m//g' | { printf '%b\n' '```bash' >> "$GITHUB_STEP_SUMMARY"; tee -a "$GITHUB_STEP_SUMMARY"; printf '%b\n' '```' >> "$GITHUB_STEP_SUMMARY"; }

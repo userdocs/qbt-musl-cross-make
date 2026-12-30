@@ -9,7 +9,7 @@ MPFR_SITE = $(GNU_SITE)/mpfr
 ISL_SITE = https://libisl.sourceforge.io
 # ISL_SITE = https://downloads.sourceforge.net/project/libisl
 MUSL_RELEASE = https://musl.libc.org/releases
-MUSL_SNAPSHOT = https://git.musl-libc.org/cgit/musl/snapshot
+MUSL_SNAPSHOT = https://guest:guest@git.musl-libc.org/cgit/musl/snapshot
 MUSL_REPO = https://git.musl-libc.org/git/musl
 LINUX_SITE = https://cdn.kernel.org/pub/linux/kernel
 CONFIG_SUB_URL = https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.sub;hb=$(CONFIG_SUB_REV)

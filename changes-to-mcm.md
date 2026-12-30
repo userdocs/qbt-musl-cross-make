@@ -19,7 +19,7 @@ MUSL_VER = 8fd5d0318763
 **To generate the required SHA1 hash:**
 
 ```bash
-curl -sLO https://git.musl-libc.org/cgit/musl/snapshot/musl-8fd5d0318763.tar.gz && \
+curl -sLfO https://guest:guest@git.musl-libc.org/cgit/musl/snapshot/musl-8fd5d0318763.tar.gz && \
 sha1sum musl-8fd5d0318763.tar.gz > musl-8fd5d0318763.tar.gz.sha1
 ```
 
@@ -28,9 +28,9 @@ sha1sum musl-8fd5d0318763.tar.gz > musl-8fd5d0318763.tar.gz.sha1
 > So you will have to make sure the hash file exists for the commit sha you are using.
 >
 > ```bash
-> curl -sLO https://git.musl-libc.org/cgit/musl/snapshot/musl-8fd5d0318763.tar.gz && sha1sum musl-8fd5d0318763.tar.gz > musl-8fd5d0318763.tar.gz.sha1
+> curl -sLfO https://guest:guest@git.musl-libc.org/cgit/musl/snapshot/musl-8fd5d0318763.tar.gz && sha1sum musl-8fd5d0318763.tar.gz > musl-8fd5d0318763.tar.gz.sha1
 > ef4e99c58f0cbad025a7b1ef099dfaddc115c70b musl-8fd5d0318763.tar.gz
-> curl -sLO https://git.musl-libc.org/cgit/musl/snapshot/musl-8fd5d.tar.gz && sha1sum musl-8fd5d.tar.gz > musl-8fd5d.tar.gz.sha1
+> curl -sLfO https://guest:guest@git.musl-libc.org/cgit/musl/snapshot/musl-8fd5d.tar.gz && sha1sum musl-8fd5d.tar.gz > musl-8fd5d.tar.gz.sha1
 > 6a2ff6c242921a388e684d87f7596836bb35a1dd musl-8fd5d.tar.gz
 > ```
 ### Modified Behavior
